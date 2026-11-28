@@ -114,3 +114,70 @@
   (close)="onCalendarioModalClose()"
   (dateSelected)="onCalendarioDateSelected($event)"
 />
+<!-- Modal de revisión de curso (Aprobar / Rechazar) -->
+@if (showReviewModal() && reviewCourseCandidate()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-gray-900">Revisar solicitud de curso</h3>
+          <p class="text-sm text-gray-600 mt-0.5">{{ reviewCourseCandidate()?.name }}</p>
+        </div>
+        <button
+          type="button"
+          (click)="closeReviewModal()"
+          class="text-gray-400 hover:text-gray-600 cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      @if (reviewCourseCandidate()?.reviewNotes) {
+        <div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900">
+          <strong>Notas del profesor:</strong>
+          <p class="mt-1 whitespace-pre-wrap">{{ reviewCourseCandidate()?.reviewNotes }}</p>
+        </div>
+      }
+
+      <div class="mb-5">
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          Comentarios de revisión (opcional al aprobar, recomendado al rechazar)
+        </label>
+        <textarea
+          rows="3"
+          [ngModel]="reviewAdminNotes()"
+          (ngModelChange)="reviewAdminNotes.set($event)"
+          placeholder="Indicá observaciones o motivos de rechazo..."
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          (click)="closeReviewModal()"
+          [disabled]="reviewSubmitting()"
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 cursor-pointer disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="submitReview('REJECT')"
+          [disabled]="reviewSubmitting()"
+          class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 cursor-pointer disabled:opacity-50"
+        >
+          Rechazar
+        </button>
+        <button
+          type="button"
+          (click)="submitReview('APPROVE')"
+          [disabled]="reviewSubmitting()"
+          class="px-4 py-2 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 cursor-pointer disabled:opacity-50"
+        >
+          Aprobar y Publicar
+        </button>
+      </div>
+    </div>
+  </div>
+}

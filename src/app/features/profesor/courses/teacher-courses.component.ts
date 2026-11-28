@@ -104,7 +104,11 @@ export class TeacherCoursesComponent implements OnInit {
   }
 
   hasCourseContent(course: any): boolean {
-    return (course?.classes?.length ?? 0) > 0 || (course?.modules?.length ?? 0) > 0;
+    return (
+      (course?.classes?.length ?? 0) > 0 ||
+      (course?.modules?.length ?? 0) > 0 ||
+      (course?.meta?.totalClasses ?? 0) > 0
+    );
   }
 
   canSubmitReview(course: any): boolean {

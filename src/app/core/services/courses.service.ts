@@ -56,6 +56,9 @@ export interface Course {
   isMainTeacher?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
+  reviewNotes?: string;
+  reviewRequestedAt?: Date;
+  modules?: any[];
 }
 
 export interface OrderedContentItem {
@@ -349,5 +352,11 @@ export class CoursesService {
   }
   requestReview(courseId: string, notes?: string): Observable<any> {
     return this.http.post(`${this.apiUrl}/${courseId}/request-review`, { notes: notes || '' });
+  }
+  reviewCourse(courseId: string, action: 'APPROVE' | 'REJECT', notes?: string): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/${courseId}/review`, {
+      action,
+      notes: notes || ''
+    });
   }
 }
