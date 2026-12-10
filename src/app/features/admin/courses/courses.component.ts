@@ -1,3 +1,4 @@
+import { FormsModule } from '@angular/forms';
 import { Component, OnInit, signal, ViewChild, inject } from '@angular/core';
 
 import { Router, RouterModule } from '@angular/router';
@@ -20,7 +21,7 @@ import { PublicDataService, PublicData } from '../../../core/services/public-dat
 @Component({
   selector: 'app-courses',
   standalone: true,
-  imports: [RouterModule, DataTableComponent, ModalDataTableComponent, TeacherAssignmentModalComponent, ConfirmModalComponent, CertificateLogosModalComponent, CalendarioModalComponent],
+  imports: [FormsModule, RouterModule, DataTableComponent, ModalDataTableComponent, TeacherAssignmentModalComponent, ConfirmModalComponent, CertificateLogosModalComponent, CalendarioModalComponent],
   templateUrl: './courses.component.html'
 })
 export class CoursesComponent implements OnInit {
@@ -40,6 +41,10 @@ export class CoursesComponent implements OnInit {
   showDuplicateModal = signal<boolean>(false);
   isCalendarioModalOpen = signal<boolean>(false);
   isCertificateLogosModalOpen = signal<boolean>(false);
+  showReviewModal = signal<boolean>(false);
+  reviewCourseCandidate = signal<Course | null>(null);
+  reviewAdminNotes = signal<string>('');
+  reviewSubmitting = signal<boolean>(false);
   companyData = signal<PublicData | null>(null);
   selectedDate = signal<Date | null>(null);
   calendarCourses = signal<any[]>([]);   // todos los cursos para el calendario
@@ -99,6 +104,21 @@ export class CoursesComponent implements OnInit {
         width: '15%'
       },
       {
+        key: 'status',
+        label: 'Estado',
+        type: 'badge',
+        width: '12%',
+        formatter: (value: string) => {
+          const labels: Record<string, string> = {
+            PENDING_REVIEW: 'En revisión',
+            ACTIVE: 'Activo',
+            REJECTED: 'Rechazado',
+            DRAFT: 'Borrador'
+          };
+          return labels[value] || value || '-';
+        }
+      },
+      {
         key: 'price',
         label: 'Precio',
         type: 'text',
@@ -156,6 +176,12 @@ export class CoursesComponent implements OnInit {
     searchable: true,
     selectable: false,
     actions: [
+      {
+        label: 'Revisar',
+        iconSvg: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',
+        handler: (row) => this.openReviewModal(row),
+        class: 'text-blue-600 border border-blue-700 px-3 py-2 rounded-md font-semibold hover:bg-blue-50'
+      },
       {
         label: 'Duplicar',
         iconSvg: 'M8 6h8v2H8z M8 10h8v2H8z M8 14h5v2H8z',
@@ -829,4 +855,44 @@ export class CoursesComponent implements OnInit {
       })
     );
   };
+  openReviewModal(course: any): void {
+    if (course.status !== 'PENDING_REVIEW') {
+      this.infoService.showError('Este curso no se encuentra pendiente de revisión');
+      return;
+    }
+    this.reviewCourseCandidate.set(course);
+    this.reviewAdminNotes.set('');
+    this.showReviewModal.set(true);
+  }
+
+  closeReviewModal(): void {
+    this.showReviewModal.set(false);
+    this.reviewCourseCandidate.set(null);
+    this.reviewAdminNotes.set('');
+    this.reviewSubmitting.set(false);
+  }
+
+  submitReview(action: 'APPROVE' | 'REJECT'): void {
+    const course = this.reviewCourseCandidate();
+    if (!course?._id || this.reviewSubmitting()) return;
+
+    this.reviewSubmitting.set(true);
+    this.coursesService.reviewCourse(course._id, action, this.reviewAdminNotes()).subscribe({
+      next: () => {
+        this.infoService.showSuccess(
+          action === 'APPROVE'
+            ? 'Curso aprobado y publicado correctamente'
+            : 'Curso rechazado y devuelto al profesor'
+        );
+        this.closeReviewModal();
+        this.loadCourses();
+      },
+      error: (error) => {
+        console.error('Error al revisar curso:', error);
+        this.infoService.showError(error?.error?.message || 'Error al procesar la revisión del curso');
+        this.reviewSubmitting.set(false);
+      }
+    });
+  }
+
 }

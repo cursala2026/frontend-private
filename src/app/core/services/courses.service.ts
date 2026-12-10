@@ -56,6 +56,9 @@ export interface Course {
   isMainTeacher?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
+  reviewNotes?: string;
+  reviewRequestedAt?: Date;
+  modules?: any[];
 }
 
 export interface OrderedContentItem {
@@ -103,6 +106,9 @@ export interface CreateCourseDto {
   maxInstallments?: number;
   interestFree?: boolean;
   isPublished?: boolean;
+  reviewNotes?: string;
+  reviewRequestedAt?: Date;
+  modules?: any[];
   teachers?: string[]; // Array de IDs de profesores (1-3)
 }
 
@@ -342,6 +348,15 @@ export class CoursesService {
       interests: payload.courseIds,
       interestSuggestions: payload.suggestions,
       hasCompletedInterestsForm: true
+    });
+  }
+  requestReview(courseId: string, notes?: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${courseId}/request-review`, { notes: notes || '' });
+  }
+  reviewCourse(courseId: string, action: 'APPROVE' | 'REJECT', notes?: string): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/${courseId}/review`, {
+      action,
+      notes: notes || ''
     });
   }
 }

@@ -21,6 +21,26 @@
       <p class="mt-4 text-gray-500">Cargando curso...</p>
     </div>
   } @else {
+    @if (isLockedForReview()) {
+      <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded-lg shadow-xs">
+        <div class="flex items-start gap-3">
+          <svg class="h-5 w-5 text-amber-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <div>
+            <p class="font-bold text-sm">Curso en revisión — Edición bloqueada</p>
+            <p class="text-sm mt-0.5">
+              Este curso fue enviado a aprobación y no puede modificarse hasta que un administrador lo evalúe.
+            </p>
+            @if (course()?.reviewNotes) {
+              <p class="text-xs mt-2 text-amber-800">
+                <strong>Notas enviadas:</strong> {{ course()?.reviewNotes }}
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    }
     <form [formGroup]="courseForm" (ngSubmit)="onSubmit()" class="bg-white mx-auto shadow-xs rounded-lg p-8 space-y-6 ">
       
       <!-- Header Section -->
@@ -63,7 +83,8 @@
                 class="w-full h-full object-cover"
                 (error)="handleImageError($event)"
               />
-              <button
+              @if (isLockedForReview()){
+                <button
                 type="button"
                 (click)="removeImage()"
                 class="cursor-pointer absolute top-2 right-2 p-2 bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors"
@@ -73,12 +94,14 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
               </button>
+            }
             </div>
           }
           <div class="flex-1">
             <input
               type="file"
               accept="image/*"
+              [disabled]="isLockedForReview()"
               (change)="onImageSelected($event)"
               class="cursor-pointer block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-brand-primary/10 file:text-brand-primary hover:file:bg-brand-primary hover:file:text-white file:transition-all"
             />
@@ -332,7 +355,7 @@
         </button>
         <button
           type="submit"
-          [disabled]="saving() || (courseForm.invalid && !courseForm.dirty)"
+          [disabled]="isLockedForReview() || saving() || (courseForm.invalid && !courseForm.dirty)"
           class="group mt-2 w-auto relative flex justify-center items-center rounded-full text-brand-tertiary px-6 py-2 text-sm font-bold transition-all duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 bg-brand-secondary hover:ring-[3px] hover:ring-[#dcab07] hover:bg-brand-secondary active:bg-brand-tertiary active:text-white  "
         >
           @if (saving()) {
