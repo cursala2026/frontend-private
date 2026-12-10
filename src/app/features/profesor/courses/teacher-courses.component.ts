@@ -7,7 +7,7 @@ import { ViewModeService } from '../../../core/services/view-mode.service';
 import { UserRole } from '../../../core/models/user-role.enum';
 import { BunnyConfigService } from '../../../core/services/bunny-config.service';
 import { InfoService } from '../../../core/services/info.service';
-
+import { ClassesService } from '../../../core/services/classes.service';
 @Component({
   selector: 'app-teacher-courses',
   standalone: true,
@@ -21,6 +21,7 @@ export class TeacherCoursesComponent implements OnInit {
   private viewModeService = inject(ViewModeService);
   private bunnyConfigService = inject(BunnyConfigService);
   private infoService = inject(InfoService);
+  private classesService = inject(ClassesService);
 
   user = this.authService.currentUser;
   courses = signal<any[]>([]);
@@ -31,6 +32,8 @@ export class TeacherCoursesComponent implements OnInit {
   selectedCourseForReview = signal<any | null>(null);
   reviewNotes = signal<string>('');
   submittingReview = signal<boolean>(false);
+  selectedCourseClassesCount = signal<number>(0);
+  loadingReviewClasses = signal<boolean>(false);
 
   ngOnInit(): void {
     this.loadCourses();
@@ -85,7 +88,25 @@ export class TeacherCoursesComponent implements OnInit {
     event.stopPropagation();
     this.selectedCourseForReview.set(course);
     this.reviewNotes.set(course?.reviewNotes || '');
+    this.selectedCourseClassesCount.set(0);
+    this.loadingReviewClasses.set(true);
     this.reviewModalOpen.set(true);
+
+    if (course?._id) {
+      this.classesService.getClassesByCourse(course._id).subscribe({
+        next: (res: any) => {
+          const classes = Array.isArray(res?.data) ? res.data : [];
+          this.selectedCourseClassesCount.set(classes.length);
+          this.loadingReviewClasses.set(false);
+        },
+        error: () => {
+          this.selectedCourseClassesCount.set(0);
+          this.loadingReviewClasses.set(false);
+        }
+      });
+    } else {
+      this.loadingReviewClasses.set(false);
+    }
   }
 
   closeReviewModal(): void {
@@ -93,8 +114,9 @@ export class TeacherCoursesComponent implements OnInit {
     this.selectedCourseForReview.set(null);
     this.reviewNotes.set('');
     this.submittingReview.set(false);
+    this.selectedCourseClassesCount.set(0);
+    this.loadingReviewClasses.set(false);
   }
-
   hasCourseName(course: any): boolean {
     return !!course?.name?.trim();
   }
@@ -102,9 +124,9 @@ export class TeacherCoursesComponent implements OnInit {
   hasCourseDescription(course: any): boolean {
     return !!course?.description?.trim();
   }
-
   hasCourseContent(course: any): boolean {
     return (
+      this.selectedCourseClassesCount() > 0 ||
       (course?.classes?.length ?? 0) > 0 ||
       (course?.modules?.length ?? 0) > 0 ||
       (course?.meta?.totalClasses ?? 0) > 0
@@ -112,7 +134,12 @@ export class TeacherCoursesComponent implements OnInit {
   }
 
   canSubmitReview(course: any): boolean {
-    return this.hasCourseName(course) && this.hasCourseDescription(course) && this.hasCourseContent(course);
+    return (
+      !this.loadingReviewClasses() &&
+      this.hasCourseName(course) &&
+      this.hasCourseDescription(course) &&
+      this.hasCourseContent(course)
+    );
   }
 
   submitReviewRequest(): void {
