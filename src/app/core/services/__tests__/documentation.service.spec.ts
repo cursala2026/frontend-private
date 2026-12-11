@@ -25,7 +25,7 @@ describe('DocumentationService - Control Sustantivo de Visibilidad', () => {
       category: 'PLANTILLAS',
       url: 'https://cdn.cursala.net/plantilla.docx',
       sizeBytes: 1024,
-      visibility: 'PROFESORES'
+      isPublic: false
     },
     {
       _id: 'doc-2',
@@ -34,7 +34,7 @@ describe('DocumentationService - Control Sustantivo de Visibilidad', () => {
       category: 'OTROS',
       url: 'https://cdn.cursala.net/manual.pdf',
       sizeBytes: 2048,
-      visibility: 'TODOS'
+      isPublic: true
     }
   ];
 
@@ -61,8 +61,8 @@ describe('DocumentationService - Control Sustantivo de Visibilidad', () => {
     service.getDocuments().subscribe();
 
     const visibleDocs = service.filteredDocuments();
-    expect(visibleDocs.length).toBe(2);
-    expect(visibleDocs.map(d => d._id)).toEqual(['doc-1', 'doc-2']);
+    expect(visibleDocs.length).toBe(1);
+    expect(visibleDocs.map(d => d._id)).toEqual(['doc-2']);
   });
 
   it('debe ocultar documentos exclusivos de docentes cuando el rol pasa a ALUMNO', () => {

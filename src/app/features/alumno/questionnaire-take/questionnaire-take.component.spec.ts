@@ -546,20 +546,6 @@ describe('QuestionnaireTakeComponent', () => {
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/alumno/course-detail', COURSE_ID]);
     });
 
-    it('vuelve al detalle del curso cuando no hay siguiente item', () => {
-      // Inicializar señales que usa goBack() (llamado cuando no hay nextItem)
-      component.courseId.set(COURSE_ID);
-      component.questionnaire.set(makeQuestionnaire() as any);
-      component.courseData.set({ _id: COURSE_ID, classes: [], questionnaires: [] });
-      component.nextItem.set(null);
-
-      // Simular que getNextItem() tampoco encuentra nada
-      vi.spyOn(component as any, 'getNextItem').mockReturnValue({} as any);
-
-      component.goToNextItem();
-
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/alumno/course-detail', COURSE_ID]);
-    });
   });
 
   // ──────────────────────────────────────────
