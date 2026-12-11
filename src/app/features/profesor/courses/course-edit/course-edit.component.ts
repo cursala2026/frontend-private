@@ -1,10 +1,12 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CoursesService, Course } from '../../../../core/services/courses.service';
 import { InfoService } from '../../../../core/services/info.service';
 import { BunnyConfigService } from '../../../../core/services/bunny-config.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { UserRole } from '../../../../core/models/user-role.enum';
 
 @Component({
   selector: 'app-course-edit',
@@ -19,6 +21,7 @@ export class CourseEditComponent implements OnInit {
   private coursesService = inject(CoursesService);
   private infoService = inject(InfoService);
   private bunnyConfigService = inject(BunnyConfigService);
+  private authService = inject(AuthService);
 
   courseForm!: FormGroup;
   course = signal<Course | null>(null);
@@ -31,6 +34,9 @@ export class CourseEditComponent implements OnInit {
   originalImageUrl: string | null = null;
   programStatus = signal<'sincronizado' | 'pendiente' | 'error'>('pendiente');
 
+  isLockedForReview = computed(
+    () => this.course()?.status === 'PENDING_REVIEW' && !this.authService.hasRole(UserRole.ADMIN)
+  );
   ngOnInit(): void {
     this.courseId = this.route.snapshot.paramMap.get('courseId');
     if (this.courseId) {
@@ -119,6 +125,11 @@ export class CourseEditComponent implements OnInit {
           numberOfClasses: courseData.numberOfClasses || 0,
           duration: courseData.duration || 0
         });
+        if (this.isLockedForReview()) {
+          this.courseForm.disable();
+        } else {
+          this.courseForm.enable();
+        }
 
         // Cargar preview de imagen
         if (courseData.imageUrl) {
@@ -138,6 +149,7 @@ export class CourseEditComponent implements OnInit {
   }
 
   onImageSelected(event: Event): void {
+  if (this.isLockedForReview()) return;
   const input = event.target as HTMLInputElement;
   if (input.files && input.files[0]) {
     const file = input.files[0];
@@ -201,6 +213,7 @@ export class CourseEditComponent implements OnInit {
   }
 
   removeImage(): void {
+    if (this.isLockedForReview()) return;
     this.imagePreview = null;
     this.selectedImageFile = null;
     this.deleteImage = true;
@@ -217,6 +230,7 @@ export class CourseEditComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.isLockedForReview()) return;
     if (this.courseForm.invalid) {
       this.infoService.showError('Por favor, completa todos los campos requeridos');
       return;

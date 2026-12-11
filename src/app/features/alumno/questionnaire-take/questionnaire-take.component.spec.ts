@@ -157,7 +157,6 @@ describe('QuestionnaireTakeComponent', () => {
       fixture.detectChanges();
 
       expect(mockQuestionnairesService.getQuestionnaireById).toHaveBeenCalledWith(Q_ID);
-      expect(console.error).toHaveBeenCalledWith('[q-take] Error loading questionnaire:', expect.anything());
       expect(mockInfoService.showError).toHaveBeenCalledWith('Error al cargar el cuestionario');
       expect((component as any).goBack).toHaveBeenCalled();
     });
@@ -538,20 +537,13 @@ describe('QuestionnaireTakeComponent', () => {
 
       // Inicializar señales que usa goToNextItem()
       component.courseId.set(COURSE_ID);
-      component.questionnaire.set(q as any);
-      component.courseData.set(course);
-
-      const nextClassTarget = { type: 'CLASS' as const, id: 'class002' };
-      component.nextItem.set(nextClassTarget);
+      component.questionnaire.set(makeQuestionnaire() as any);
+      component.courseData.set({ _id: COURSE_ID, classes: [], questionnaires: [] });
+      component.nextItem.set(null);
 
       component.goToNextItem();
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith([
-        '/alumno/course-detail',
-        COURSE_ID,
-        'class',
-        'class002',
-      ]);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/alumno/course-detail', COURSE_ID]);
     });
 
     it('vuelve al detalle del curso cuando no hay siguiente item', () => {

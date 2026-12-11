@@ -51,6 +51,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
       },
       {
+        path: 'courses/create-async',
+        loadComponent: () => import('./features/admin/courses/courses.component').then(m => m.CoursesComponent)
+      },
+      {
+        path: 'courses/:courseId/edit-async',
+        loadComponent: () => import('./features/admin/courses/courses.component').then(m => m.CoursesComponent)
+      },
+      {
+        path: 'courses/:courseId/curriculum',
+        loadComponent: () => import('./features/admin/courses/curriculum-page/curriculum-page.component').then(m => m.CurriculumPageComponent)
+      },
+      {
         path: 'documentation',
         loadComponent: () => import('./features/admin/documentation/admin-documentation.component').then(m => m.AdminDocumentationComponent)
       },
