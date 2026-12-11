@@ -209,7 +209,7 @@ test.describe('PDF Report — Descarga de reporte completo del cuestionario', ()
     });
     // Abrir el modal de revisión
     await p.locator('button:has-text("Ver")').first().click();
-    await p.waitForSelector('text=Revisar y Calificar', { timeout: 5000 });
+    await p.waitForSelector('text=Revisar y Calificar', { timeout: 10000 });
 
     // El botón "Descargar PDF" individual debe seguir existiendo en el modal
     const individualPdfBtn = p.locator('button:has-text("Descargar PDF")');

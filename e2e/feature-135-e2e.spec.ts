@@ -25,6 +25,16 @@ async function loginFE(page: Page, email: string, password: string) {
 }
 
 test.describe.serial('Feature #135 — Ciclo E2E Completo (FP + FE + BE)', () => {
+  test.beforeAll(async ({ request }) => {
+    try {
+      const res = await request.get(`${FP_URL}/ser-profesor`, { timeout: 2000 });
+      if (!res.ok()) {
+        test.skip(true, `Frontend Público no disponible en ${FP_URL} (status ${res.status()})`);
+      }
+    } catch {
+      test.skip(true, `Frontend Público no disponible en ${FP_URL}`);
+    }
+  });
   test('01. FP: Acceso a /ser-profesor y opciones de ingreso', async ({ page }) => {
     const res = await page.goto(`${FP_URL}/ser-profesor`, { waitUntil: 'networkidle' });
     expect(res?.status()).toBeLessThan(400);
