@@ -208,7 +208,7 @@ test.describe('PDF Report — Descarga de reporte completo del cuestionario', ()
       }
     });
     // Abrir el modal de revisión
-    await p.locator('button:has-text("Ver")').first().click();
+    await p.getByRole('button', { name: 'Ver', exact: true }).first().click();
     await p.waitForSelector('text=Pendientes de Calificar', { timeout: 10000 });
 
     // El botón "Descargar PDF" individual debe seguir existiendo en el modal
